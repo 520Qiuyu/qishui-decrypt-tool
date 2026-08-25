@@ -1,12 +1,39 @@
 {
   "name": "soda-decrypt",
   "version": "1.0.0",
-  "private": true,
-  "description": "汽水音乐音频解密工具:PlayAuth + 音频链接 → 可播放 M4A/FLAC(CENC AES-CTR)",
+  "private": false,
+  "description": "汽水音乐音频解密:PlayAuth + 音频链接 → 可播放 M4A/FLAC(CENC AES-CTR),Node 与浏览器通用",
+  "type": "commonjs",
   "main": "lib/index.js",
+  "module": "browser-libs/decrypt.js",
+  "browser": "browser-libs/decrypt.js",
   "bin": {
     "soda-decrypt": "soda-decrypt.js"
   },
+  "exports": {
+    ".": {
+      "browser": "./browser-libs/decrypt.js",
+      "import": "./lib/index.mjs",
+      "require": "./lib/index.js",
+      "default": "./lib/index.js"
+    },
+    "./lib": "./lib/index.js",
+    "./lib/*.js": "./lib/*.js",
+    "./lib/*": "./lib/*.js",
+    "./browser-libs": "./browser-libs/decrypt.js",
+    "./browser-libs/*.js": "./browser-libs/*.js",
+    "./browser-libs/*": "./browser-libs/*.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "browser-libs",
+    "tools",
+    "serve.js",
+    "soda-decrypt.js",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "decrypt": "node soda-decrypt.js",
     "ui": "node serve.js",
@@ -20,6 +47,24 @@
     "lib": "lib",
     "test": "test"
   },
-  "keywords": [],
-  "author": ""
+  "keywords": [
+    "soda-music",
+    "cenc",
+    "aes-ctr",
+    "mp4",
+    "flac",
+    "decrypt",
+    "browser",
+    "汽水音乐",
+    "汽水音乐解密"
+  ],
+  "author": "qiuyu",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/520Qiuyu/qishui-decrypt-tool.git"
+  },
+  "bugs": {
+    "url": "https://github.com/520Qiuyu/qishui-decrypt-tool/issues"
+  },
+  "homepage": "https://github.com/520Qiuyu/qishui-decrypt-tool#readme"
 }

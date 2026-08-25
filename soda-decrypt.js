@@ -76,7 +76,7 @@ async function main() {
   if (!args.url && !args.file) { console.log('需要 --url、--url-file 或 --file 输入源'); console.log(help); return }
   if (args.url) warnIfUrlLooksTruncated(args.url)
 
-  const outPath = args.out || path.join(__dirname, 'output', 'audio_decrypted.m4a')
+  const outPath = args.out || path.join(process.cwd(), 'output', 'audio_decrypted.m4a')
   const { decryptedBytes } = await decryptSodaAudio({
     playAuth: args.playauth,
     key: args.key,

@@ -3,6 +3,30 @@
 逆向自 SodaMusic v3.5.1(Win32, Electron)。给定 **PlayAuth(spade_a) + 音频链接**,
 输出**可直接播放的 M4A / FLAC 文件**。
 
+已发布到 npm(`soda-decrypt`),同一套包在 **Node** 与 **浏览器** 都可用——靠 `exports`
+条件导出自动切换入口:**Node 拿到 `lib/`(CJS + ESM)**,**浏览器拿到 `browser-libs/`**
+(纯 ESM、零依赖、内置纯 JS AES,无需 WebCrypto polyfill)。
+
+## npm 安装
+
+```bash
+npm install soda-decrypt
+```
+
+| 运行环境 | 用法 | 命中入口 |
+| --- | --- | --- |
+| Node(CommonJS) | `const { decryptSodaAudio } = require('soda-decrypt')` | `lib/index.js` |
+| Node(ESM) | `import { decryptSodaAudio } from 'soda-decrypt'` | `lib/index.mjs` |
+| 浏览器(bundler: vite / webpack / esbuild…) | `import { decryptSodaAudio } from 'soda-decrypt'` | `browser-libs/decrypt.js` |
+| 浏览器(免构建,CDN) | `import { decryptSodaAudio } from 'https://esm.sh/soda-decrypt'` | 同上(esm.sh 自动选浏览器入口) |
+
+命令行工具(可选全局安装):
+
+```bash
+npm install -g soda-decrypt
+soda-decrypt --playauth '…' --url '…' --out song.m4a
+```
+
 ## 目录结构
 
 ```
@@ -20,8 +44,10 @@ decrypt-tool/
   output/               解密产物
   test/                 测试脚本(与解密代码分离)
   index.html            浏览器暗房 UI(可部署 GitHub Pages)
-  browser-libs/         浏览器版解密库(无 Node 依赖)
-  package.json          main 指向 lib/index.js,可直接作为包引用
+  browser-libs/         浏览器版解密库(无 Node 依赖,纯 ESM)
+    decrypt.js          浏览器入口(exports.browser 指向这里)
+  lib/index.mjs         Node ESM 入口(包装 lib/index.js)
+  package.json          exports 条件导出:Node→lib/,浏览器→browser-libs/
 ```
 
 ## CLI 用法
@@ -65,23 +91,58 @@ node serve.js    # 本地预览 http://127.0.0.1:3478/
 
 部署:把仓库推到 GitHub,在仓库 Settings → Pages 选择主分支根目录。汽水 CDN 若未放行 CORS,URL 下载会失败,改用「本地文件」即可(先另存加密音频再拖进页面)。
 
-## 库调用(直接 require)
+## 库调用
+
+安装后顶层 API 在 Node / 浏览器**完全一致**:`await decryptSodaAudio({...})` 返回
+`{ buffer, decryptedBytes, key, codec }`(`codec` 为 `'mp4a'` 或 `'fLaC'`)。
+
+### Node
 
 ```js
-const { decryptSodaAudio } = require('./decrypt-tool')   // 或 require('./decrypt-tool/lib')
+// CommonJS
+const { decryptSodaAudio } = require('soda-decrypt')
+// ESM
+// import { decryptSodaAudio } from 'soda-decrypt'
 
 // PlayAuth + URL → 写文件 + 返回 Buffer
 const r = await decryptSodaAudio({
   playAuth: '你的spade_a',        // 或 key: '681abcf2...'(32 hex)跳过第一层
   url: '音频链接',                 // 或 file: 'encrypted.bin' / Buffer
-  out: 'song.m4a',                // 可选:同时写文件(自动建目录)
+  out: 'song.m4a',                // 可选:仅 Node,同时写文件(自动建目录)
   onProgress: (m) => console.log(m),
 })
-// r = { buffer, decryptedBytes, key, codec }  codec 为 'mp4a' 或 'fLaC'
 
 // 底层函数也导出
-const { decodeSpade, decryptM4A, download } = require('./decrypt-tool/lib')
+const { decodeSpade, decryptM4A, download } = require('soda-decrypt/lib')
 ```
+
+### 浏览器
+
+浏览器入口由 bundler 自动解析到 `browser-libs/`(纯 ESM、零依赖、内置纯 JS AES),
+无需任何配置。在 vite / webpack / esbuild 项目里直接:
+
+```js
+import { decryptSodaAudio } from 'soda-decrypt'
+
+const r = await decryptSodaAudio({
+  playAuth: '你的spade_a',
+  file: encryptedUint8Array,        // 或 url: '音频链接'(受 CDN CORS 限制)
+  onProgress: (m) => console.log(m),
+})
+// r = { buffer, decryptedBytes, key, codec }  buffer 为 Uint8Array
+```
+
+免构建场景直接用 CDN(esm.sh 自动选浏览器入口):
+
+```html
+<script type="module">
+  import { decryptSodaAudio } from 'https://esm.sh/soda-decrypt'
+</script>
+```
+
+> 差异说明:浏览器版**没有 `download`**(下载用 `fetchEncrypted`,绕过 CORS),也**不支持 `out`
+> 写文件**(浏览器无文件系统,直接拿返回的 `Uint8Array`)。`decodeSpade` / `decryptM4A`
+> 底层函数在两端同样导出。
 
 ## 解密算法(两层)
 
