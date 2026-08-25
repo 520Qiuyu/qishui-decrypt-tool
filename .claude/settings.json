@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node inspect.mjs)",
+      "Bash(node find-entry.mjs)",
+      "Bash(node test.mjs)",
+      "Bash(node test-cjs.cjs)",
+      "Bash(node_modules/.bin/soda-decrypt --help)",
+      "Bash(npx --yes esbuild browser-entry.mjs --bundle --format=esm --platform=browser --outfile=bundle.mjs)",
+      "Bash(node browser-verify.mjs)"
+    ]
+  }
+}

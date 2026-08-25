@@ -1,0 +1,12 @@
+{
+  "name": "soda-decrypt-test",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "soda-decrypt": "file:d:/Download/decrypt-tool/soda-decrypt-1.0.0.tgz"
+  }
+}
